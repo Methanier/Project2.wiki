@@ -1,0 +1,97 @@
+Interfaces are yet another powerful tool we can use in C# programming (The closest C++ equivalent would be using an abstract class). The biggest benefits of using interfaces is it reduces the amount of interdependence in your code. Say you have a player class. The player has an inventory, in this inventory are weapons, items, potions, and all sorts of other things. If you want to move that player class to a new project, you have to move every other class that is implemented within the Player class as well, or basically re-write your player class to fit the new project. If you instead use interfaces it can save this hassle.
+
+As mentioned above interfaces at as an abstract class in C#. When you "Inherit" which in C# you're saying you're implementing the interface, you are telling the compiler that every class that implements the Interface will be guaranteed to have specific functions. Below is a few examples of interfaces.
+
+<pre><code>
+namespace CharlesProjects
+{
+    namespace Interfaces
+    {
+        namespace Inventory
+        {
+            public interface IInventoryable
+            {
+                void add();
+                void remove();
+                void equip();
+            }
+        }
+
+        namespace Weapons
+        {
+            public interface IWeapon
+            {
+                void attack();
+            }
+        }
+
+        namespace Spells
+        {
+            public interface ISpell
+            {
+                void cast();
+            }
+        }
+    }
+}</code></pre>
+
+You'll notice that I've put the interfaces into nested namespaces for organizing them. This will make it easier if I want to transfer these interfaces to a new project. To declare an interface you use the **interface** keyword. In the code above I've created 3 interfaces **IInventoryable** **IWeapon** and **ISpell**. The **IInventoryable** interface has 3 funtions **add()** **remove()** and **equip()**, this means that any class that implements **IInventorable** MUST HAVE public **add()** **remove()** and **equip()** functions or it will show a compiler error. Now each class can implement these functions in their own way, but they must have them. Where the real power of this comes in is that you can store objects in an **Array** or **List** based on which interfaces they implement. So if you want an inventory for your player, ensure all items that can go in the inventory implement **IInventoryable** and create a **List** to hold those objects. Then you can have multiple class types held in the same **List** instead of having multiple **Lists** for each of your class types. You may be asking how you can tell what Item is what type, well when you go through you list of inventory items, if you want to check if the item is of the **Weapon** class then you can do something like the following
+
+<pre><code>
+IInventoryable CheckItem()
+{
+    foreach(IInventoryable item in inventory)
+    {
+        if (item == typeof(Sword))
+        {
+            return item;           
+        }
+    }
+    return null;
+}</code></pre>
+
+You can even implement multiple interfaces in the same class. Here is an example of a class implementing multiple interfaces.
+
+<pre><code>
+using System.Collections;
+using System.Collections.Generic;
+using UnityEngine;
+using CharlesProjects.Interfaces.Inventory;
+using CharlesProjects.Interfaces.Weapons;
+
+public class Sword : MonoBehaviour, IInventoryable, IWeapon {
+
+	// Use this for initialization
+	void Start () {
+		
+	}
+	
+	// Update is called once per frame
+	void Update () {
+		
+	}
+
+    public void add()
+    {
+        //Adds item to inventory
+    }
+
+    public void remove()
+    {
+        //Removes item from inventory
+    }
+
+    public void equip()
+    {
+        //Equips Item
+    }
+
+    public void attack()
+    {
+        //Attacks
+    }
+}</code></pre>
+
+Notice in the class declaration, where you would declare inheritance, you can separate the inheritance with commas, you can do this for implementation of interfaces as well. This means that instead of having to move all of you individual classes over to a new project, you can just move the classes and interfaces that you need to implement them in the new code. It also means that you don't necessarily need to know the exact class you're working with in functions. If you know what interface it uses, then you don't have to cast it to a specific class. You can call the interface functions if it's passed in as the type in the function parameter list.
+
+Some other benefits to using interfaces are that if you pass the object in based on it's interface, you only pass the functions that are part of that interface. You don't get any unneeded data passed in, this can go to help protecting your project, and preventing the accidental changes of member variables, as these can't be accessed if the object is passed based on an interface variable.
