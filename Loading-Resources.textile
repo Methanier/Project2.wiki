@@ -1,1 +1,61 @@
-There are many ways we can load resources into a project. In this page I'll be covering two common methods within Unity, the Resources folder, and loading from the web. Let's start with loading from resources. The first thing you'll need to do is create a folder named **"Resources"** in your assets folder. This will be where you store any items you want to load into your project. The benefit of doing this is you don't have to individually add them to whatever container you hold them in code, instead the project will do this for you. Once you have the Resources folder, you can create as man sub folders within it as you want, but you will need their specific file paths for the code.
+There are many ways we can load resources into a project. In this page I'll be covering two common methods within Unity, the Resources folder, and loading from the web. Let's start with loading from resources. The first thing you'll need to do is create a folder named **"Resources"** in your assets folder. This will be where you store any items you want to load into your project. The benefit of doing this is you don't have to individually add them to whatever container you hold them in code, instead the project will do this for you. Once you have the Resources folder, you can create as man sub folders within it as you want, but you will need their specific file paths for the code. Below is an example of loading a single asset from the Resources folder.
+
+<pre><code>
+public void LoadInfoFromResources()
+    {
+        TextAsset saveInfo
+        Debug.Log("Load from Resources");
+        if(saveInfo == null)
+        {
+            saveInfo = Resources.Load<TextAsset>("ClassesgameInfo") as TextAsset;
+        }
+
+        string infoJSON = saveInfo.text;
+
+        playerInfo = JsonUtility.FromJson<PlayInfo>(infoJSON);
+    }
+</code></pre>
+
+The part of the code to pay attention to is the line **Resouces.Load<TextAsset>("ClassesGameInfo") as TextAsset;** this uses the **Resouces** class to load the file from the Resources folder. The **Load** function is a generic function so you pass in the type of file you are loading, it can be any type either unity type or custom. In the function parameter of the **Load** function is the file path, or filename of the object you want to load without and extension specifiers so no .txt or .uasset needed. The rest of the code is from my previous page on JSON files.
+
+If you have a large list of assets you want to load in you can do that as well, the difference being is that you must save them into an **Array**, if you don't want to work with **Array's** and would rather put them in a **List**, then you will have to put them in a temporary **Array**, and then create a **List** using that **Array**. This is shown in the code below.
+
+<pre><code>
+public void LoadAllFromResources()
+    {
+        Debug.Log("Load all from resources");
+        TextAsset[] temp = Resources.LoadAll<TextAsset>("Data");
+
+        saves = new List<TextAsset>(temp);
+    }
+</code></pre>
+
+Nocice I create a **TextAsset** array, this is set to the return value that comes from the **Resouces.LoadAll** function call. This function works just like the **Load** function, but instead of returning one item, it returns all items in the file path. For this you want to make sure you files are well organized and you don't have audioclips mixed in with texture files or any other mix or you may get errors. The last line of the code is converting the **Array** into a **List**.
+
+The second part of resource loading, is loading from the web. This is great for networked games as you can send game updates easily without having to have the player download a full udpate. This can be done every time they turn the game on. The only downfall is that it requires the user to be connected to the internet (Which for most games is not an issue these days). This is really handy for mobile applications, if you want to run specials or have holiday inspired items you can have them downloaded from a server and not require full updates of the game for these special circumstances. Below is some code on how you can download from the web in unity.
+
+<pre><code>
+public IEnumerator GetFromWeb()
+    {
+        UnityWebRequest request;
+        string infoJSON;
+
+        request = UnityWebRequest.Get(webAddress);
+
+        yield return request.SendWebRequest();
+
+        if (request.isNetworkError)
+        {
+            Debug.Log(request.error);
+        }
+        else
+        {
+            infoJSON = ((DownloadHandler)request.downloadHandler).text;
+            playerInfo = JsonUtility.FromJson<PlayInfo>(infoJSON);
+        }
+
+        mm.UpdateInputFields();
+    }
+</code></pre>
+
+A key thing to note is that this code is done within a coroutine. The reason for this is if your files are larger files, you don't want you game to freeze on a single frame while you are downloading. In order to use the class **UnityWebRequest** you must include the **using UnityEngine.Networking** statement in your code. The first line I create a **UnityWebRequest** variable named **request**, in many other examples you may see this variable named **www** the **string infoJSON** is specific to my code, as I'm trying to pull a JSON file from the web to set my **playerInfo** variable. The next key part of this code is the line **request = UnityWebRequest.Get(webAddress)** now the webAddress is the full address to the file you are trying to download. The **yield return request.SendWebRequest()** is the line that prevents the freeze, **SendWebRequest()** called within the coroutine pauses the coroutine until the request gets an error, or finishes transmitting. The next part of the code checks if there were any errors during the transmission and if not then finishes working with the data pulled from the web. The **DownloadHandler** is the object that is used to handle the data received from the UnityWebRequest. For very General uses the base **DownloadHandler** can be used, but there are a few more efficient child handlers that can be used for things such as Buffers **DownloadHandlerBuff** textures **DownloadHandlerText** audiClips **DownloadHandlerAudioClip** assetBundles **DownloadHandlerAssetBundle** files **DownloadHandlerFile** movie textures **DownloadHandlerMovieTexture** and scripts **DownloadHandlerScript** so if you have more specific object types in mind, be sure to use the right handler to maximize your efficiency.
