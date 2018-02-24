@@ -1,0 +1,63 @@
+One of the biggest ideas for many new programmers to grasp is proper encapsulation. The hiding of data not needed outside of the class. It's easy to make every member variable public but that's not a good habit to get into. To truly ensure proper encapsulation you need to use properties, methods that set, and return the values of private/protected member variables. The "Old way" or C++ way is to create individual functions for a Get and Set method for each member Variable as in the example below.
+
+<pre><code>
+public class PropertiesExample{
+
+    private string Name;
+    private int ID;
+    private int socialSecurityNumber;
+
+    public void SetName(string n)
+    {
+        Name = n;
+    }
+
+    public string GetName()
+    {
+        return Name;
+    }
+
+    public void SetID(int i)
+    {
+        ID = i;
+    }
+
+    public int GetID()
+    {
+        return ID;
+    }
+
+    public void SetSSN(int ssn)
+    {
+        socialSecurityNumber = ssn;
+    }
+
+    public int GetSSN()
+    {
+        return socialSecurityNumber;
+    }
+}
+</code></pre>
+
+The thing about using properties is it gives you power over what others can do with your class. For example, the ID variable, say it's not supposed to exceed a certain number of digits, you can add error checking the **SetID()** function to ensure it's not over the desired number of digits, if it's just a public variable anyone can set it to any integer they want. The other power is some variables you may not want the user to set, so you can provide just a **Get** method which then makes that variable **read only**. Now in C# there is a quick way to create properties where you don't have to declare individual Get/Set methods. It would look like the following code.
+
+<pre><code>
+public class PropertiesExample{
+
+    public string Name { get; set; }
+    public int ID { get; set; }
+    public int socialSecurityNumber { get; private set; }
+}
+
+public class Test {
+
+PropertiesExample pe;
+
+int Main()
+{
+    pe.Name = "Dave";
+    pe.ID = 1234;
+    pe.socialSecurityNumber = 111111111; //Causes Error
+}</code></pre>
+
+You'll notice that the **PropertiesExample** class is now significantly shorter than it was previously. I've also changed the access modifier of the variables. They are now all public, but with the get/set methods they act private. If we take a look at the **socialSecurityNumber** variable the property code shows **{get; private set:}** what this does is the get method is a public method, the set method is private. This means the social security number is a read only variable. In the **Test** class if you were try to compile that code it would produce an error as there is not public set method for the socialSecurityNumber variable. This is the power of properties, to ensure your code is used only in the way you intended it to be used.
