@@ -1,0 +1,105 @@
+Namespaces are a great tool for organizing your code. Lets say you're working on a huge project with multiple programmers, what happens if two programmers name a function the exact same thing. How do you know which one to call?? The answer is namespaces. If you've done any programming be it in Unity C# or even C++ changes are you've used namespaces even if you don't fully understand how they work. In C# and Unity each time you type the **using** statement at the top of your code, what you are doing is tell the C# compiler to look for the namespace declared after the **using** statement. For example when you create an empty C# script in Unity it has the following.
+
+<pre><code>
+using System.Collections;
+using System.Collections.Generic;
+using UnityEngine;
+
+public class Test : MonoBehaviour {
+
+	// Use this for initialization
+	void Start () {
+		
+	}
+	
+	// Update is called once per frame
+	void Update () {
+		
+	}
+}
+</code></pre>
+
+Each of the 3 using statements is a call to a namespace. The first one calls to the **System.Collections** namespace, the second to **System.Collections.Generic** namespace the last to the **UnityEngine** namespace. Again the reason for this is that it allows you to be safe in the way you name you functions and or variable names, and don't have to come up with highly unique names to ensure you don't accidentally re-use a function or variable name. To Declare namespaces in C# is simple it's just like the example below.
+
+<pre><code>
+using System.Collections;
+using System.Collections.Generic;
+using System;
+using UnityEngine;
+
+namespace CharlesProjects
+{
+    namespace PlayerInfo
+    {
+        [Serializable]
+        public class PlayInfo
+        {
+
+            public string playerName;
+            public int playerExperience;
+            public float playerHealth;
+        }
+    }
+}
+</code></pre>
+
+The code above is actually a pair of nested Namespaces. The first line **namespace CharlesProjects** can be thought of as your companies name or any other master namespace all other code will fall under. The second line **namespace PlayerInfo** could be a project specific namespace and you can keep nesting them further and further down. To use this example if I wanted to access the PlayInfo class, in my code I would add the following **using statment**
+
+<pre><code> using CharlesProjects.PlayerInfo; </code></pre>
+
+Think of the **.** like you would when access members or functions of class, each time you put a **.** after a namespace, you are going one step deeper into the nested namespaces. When dealing with smaller classes that do not inherit from MonoBehaviour (Data classes) it could be easy to have the all on one script, but the likely hood of this happening is only for smaller project. You can declare the same namespace over multiple scripts and the compiler will still understand they are all part of the same namespace, for example if I wanted a separate script to fall under the **CharlesProjects** namespace I could have the following script.
+
+<pre><code>
+using System.Collections;
+using System.Collections.Generic;
+using UnityEngine;
+using UnityEngine.UI;
+
+
+namespace CharlesProjects
+{
+    namespace MenuManagment
+    {
+        public class MenuManager : MonoBehaviour
+        {
+
+            public InputField playerNameInput;
+            public InputField playerExperienceInput;
+            public InputField playerHealthInput;
+
+            // Use this for initialization
+            void Start()
+            {
+                UpdateInputFields();
+            }
+
+            // Update is called once per frame
+            void Update()
+            {
+
+            }
+
+            public void SetPlayerInfo()
+            {
+                GameManager.instance.playerInfo.playerName = playerNameInput.text;
+
+                int.TryParse(playerExperienceInput.text, out GameManager.instance.playerInfo.playerExperience);
+
+                float.TryParse(playerHealthInput.text, out GameManager.instance.playerInfo.playerHealth);
+            }
+
+            public void UpdateInputFields()
+            {
+                playerNameInput.text = GameManager.instance.playerInfo.playerName;
+                playerExperienceInput.text = GameManager.instance.playerInfo.playerExperience.ToString();
+                playerHealthInput.text = GameManager.instance.playerInfo.playerHealth.ToString();
+            }
+        }
+    }
+}</code></pre>
+
+The main namespace is the same as the **PlayInfo** script, but the nested namespace is different so to access this script I would need to add the call.
+
+<pre><code> using CharlesProjects.MenuManagment;</code><pre>
+
+Again namespaces are a great way to organize your code, and prevent naming discrepancies.
